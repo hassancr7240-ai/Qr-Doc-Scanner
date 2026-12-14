@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="<%= (typeof lang !== 'undefined' ? lang : 'en') %>" dir="<%= (t && t.dir) || 'ltr' %>">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= title %></title>
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div class="goldline"></div>
+<main class="wrap">
+  <div class="card card-note"><p><%= message %></p></div>
+</main>
+</body>
+</html>

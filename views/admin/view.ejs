@@ -1,0 +1,30 @@
+<%- include('_head', { title: doc.id, showNav: true }) %>
+<div class="toolbar">
+  <h2 class="page-title">Document <span class="mono"><%= doc.id %></span></h2>
+  <a class="btn-sec" href="/admin">Back to list</a>
+</div>
+<% if (saved) { %><div class="status ok">Saved.</div><% } %>
+
+<div class="card">
+  <dl class="kv">
+    <dt>Status</dt><dd><span class="pill <%= doc.status %>"><%= doc.status %></span></dd>
+    <dt>Full name</dt><dd><%= doc.full_name_en %> · <span dir="rtl"><%= doc.full_name_fa %></span> · <span dir="rtl"><%= doc.full_name_ps %></span></dd>
+    <dt>Document type</dt><dd><%= doc.doc_type_en %> · <span dir="rtl"><%= doc.doc_type_fa %></span> · <span dir="rtl"><%= doc.doc_type_ps %></span></dd>
+    <dt>Date</dt><dd><%= doc.date_hijri %> / <%= doc.date_g %></dd>
+    <dt>Place</dt><dd><%= doc.place_en %> · <span dir="rtl"><%= doc.place_fa %></span> · <span dir="rtl"><%= doc.place_ps %></span></dd>
+    <dt>Serial</dt><dd class="mono"><%= doc.serial %></dd>
+    <dt>Verify URL</dt><dd class="mono wrap-text"><%= verifyUrl %></dd>
+  </dl>
+  <div class="form-actions">
+    <a class="btn" href="/admin/edit?id=<%= encodeURIComponent(doc.id) %>">Edit</a>
+    <a class="btn-sec" href="/admin/print?id=<%= encodeURIComponent(doc.id) %>">Print QR page</a>
+  </div>
+</div>
+
+<div class="card qr-card">
+  <h3>QR code</h3>
+  <img class="qr" src="/admin/qr.png?id=<%= encodeURIComponent(doc.id) %>" width="260" height="260" alt="QR code for <%= doc.id %>">
+  <p class="hint">Encodes <span class="mono wrap-text"><%= verifyUrl %></span></p>
+  <a class="btn" href="/admin/qr.png?id=<%= encodeURIComponent(doc.id) %>&amp;download=1">Download QR (PNG)</a>
+</div>
+<%- include('_foot') %>

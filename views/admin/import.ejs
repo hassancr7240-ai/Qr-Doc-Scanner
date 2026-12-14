@@ -1,0 +1,50 @@
+<%- include('_head', { title: 'Import', showNav: true }) %>
+<div class="toolbar">
+  <h2 class="page-title">Import documents (CSV)</h2>
+  <a class="btn-sec" href="/admin">Back to list</a>
+</div>
+
+<% if (error) { %><div class="status bad" role="alert"><%= error %></div><% } %>
+
+<div class="card stack">
+  <p>Upload a CSV file. The first row must have these column names:</p>
+  <p class="mono wrap-text small">id, serial, full_name_en, full_name_fa, full_name_ps, doc_type_en, doc_type_fa, doc_type_ps, place_en, place_fa, place_ps, date_hijri, date_g, status</p>
+  <p class="hint">A row with an existing id updates that record. A new id adds a record. Rows with errors are skipped and listed below. Good rows are saved together, in one step. Up to 5,000 rows and 2 MB.</p>
+  <div class="form-actions">
+    <a class="btn-sec" href="/admin/import/template.csv">Download CSV template</a>
+    <a class="btn-sec" href="/admin/export.csv">Export all records to CSV</a>
+  </div>
+  <form method="post" action="/admin/import" enctype="multipart/form-data" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>CSV file
+      <input type="file" name="file" accept=".csv,text/csv" required>
+    </label>
+    <div class="form-actions">
+      <button class="btn" type="submit">Upload and import</button>
+    </div>
+  </form>
+</div>
+
+<% if (summary) { %>
+  <div class="card" style="margin-top:14px">
+    <h3 class="cardtitle">Import summary</h3>
+    <dl class="kv">
+      <dt>Added</dt><dd><%= summary.added %></dd>
+      <dt>Updated</dt><dd><%= summary.updated %></dd>
+      <dt>Skipped</dt><dd><%= summary.skipped.length %></dd>
+    </dl>
+    <% if (summary.skipped.length) { %>
+      <div class="table-wrap" style="margin-top:12px">
+        <table class="list">
+          <thead><tr><th>Line</th><th>Id</th><th>Reason</th></tr></thead>
+          <tbody>
+          <% summary.skipped.forEach(function (s) { %>
+            <tr><td><%= s.line %></td><td class="mono"><%= s.id %></td><td><%= s.reason %></td></tr>
+          <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+<% } %>
+<%- include('_foot') %>

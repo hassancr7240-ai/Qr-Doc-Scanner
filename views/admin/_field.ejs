@@ -1,0 +1,6 @@
+<% var isRtl = (typeof rtl !== 'undefined') && !!rtl; var isMono = (typeof mono !== 'undefined') && !!mono; %>
+<label class="field">
+  <span class="flabel"><%= label %></span>
+  <input name="<%= name %>" value="<%= value || '' %>" maxlength="160"<%= isRtl ? ' dir="rtl"' : '' %><%= isMono ? ' class="mono"' : '' %>>
+  <% if (errors && errors[name]) { %><span class="err"><%= errors[name] %></span><% } %>
+</label>
