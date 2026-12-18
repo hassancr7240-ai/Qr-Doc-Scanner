@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' ? title + ' · ' : '' %><%= brandName %></title>
+  <style>
+    :root {
+      --bg: #f4f5f9;
+      --card: #fff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --accent: #2d2e80;
+      --accent-soft: #eef0ff;
+      --danger: #b91c1c;
+      --ok: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .top {
+      background: var(--accent);
+      color: #fff;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .top strong { display: block; font-size: 1rem; }
+    .top small { opacity: 0.8; }
+    nav.top-nav a { color: #fff; margin-right: 1rem; opacity: 0.9; }
+    nav.top-nav a:hover { opacity: 1; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    h1 { margin: 0 0 1rem; font-size: 1.5rem; }
+    h2 { margin: 0 0 0.75rem; font-size: 1.15rem; }
+    .muted { color: var(--muted); }
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+    }
+    .stat {
+      background: var(--accent-soft);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+    .stat .n { font-size: 1.75rem; font-weight: 700; color: var(--accent); }
+    label { display: block; font-size: 0.9rem; margin-bottom: 0.25rem; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font: inherit;
+      margin-bottom: 0.85rem;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    @media (max-width: 700px) { .row-2 { grid-template-columns: 1fr; } }
+    button, .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 0.55rem 1rem;
+      font: inherit;
+      cursor: pointer;
+    }
+    button.secondary, .btn.secondary { background: #4b5563; }
+    button.danger, .btn.danger { background: var(--danger); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 0.6rem 0.4rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge.valid { background: #dcfce7; color: var(--ok); }
+    .badge.revoked { background: #fee2e2; color: var(--danger); }
+    .error {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+    .ok {
+      background: #f0fdf4;
+      color: var(--ok);
+      border: 1px solid #bbf7d0;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin-bottom: 1rem; }
+    .toolbar > * { margin: 0; }
+    .actions a, .actions form { display: inline-block; margin-right: 0.5rem; }
+    .login-wrap { max-width: 400px; margin: 4rem auto; }
+  </style>
+</head>
+<body>
+  <% if (user) { %>
+  <header class="top">
+    <div>
+      <strong><%= brandName %></strong>
+      <small><%= brandUnit %></small>
+    </div>
+    <nav class="top-nav">
+      <a href="/admin">Dashboard</a>
+      <a href="/admin/documents">Documents</a>
+      <a href="/admin/documents/new">New</a>
+      <a href="/admin/import">Import</a>
+      <form action="/admin/logout" method="post" style="display:inline">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+        <button type="submit" class="secondary" style="padding:0.3rem 0.7rem">Logout (<%= user.username %>)</button>
+      </form>
+    </nav>
+  </header>
+  <% } %>
+  <div class="wrap">
+    <%- body %>
+  </div>
+</body>
+</html>

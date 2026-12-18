@@ -1,0 +1,144 @@
+<%
+  const d = document || {};
+  const isEdit = mode === 'edit';
+  const body = `
+  <h1>${isEdit ? 'Edit document' : 'New document'}</h1>
+  ${error ? `<div class="error">${error}</div>` : ''}
+  <div class="card">
+    <form id="doc-form">
+      <input type="hidden" name="_csrf" value="${csrfToken || ''}">
+      <label for="id">Year / registration number</label>
+      <input id="id" name="id" required pattern="[0-9]{4}/[0-9]{13,15}" placeholder="1405/1234567890123" value="${d.id || ''}" ${isEdit ? 'readonly' : ''}>
+
+      <div class="row-2">
+        <div>
+          <label>Full name (EN)</label>
+          <input name="full_name_en" required value="${d.full_name_en || ''}">
+        </div>
+        <div>
+          <label>Full name (FA)</label>
+          <input name="full_name_fa" required value="${d.full_name_fa || ''}" dir="rtl">
+        </div>
+      </div>
+      <label>Full name (PS)</label>
+      <input name="full_name_ps" required value="${d.full_name_ps || ''}" dir="rtl">
+
+      <div class="row-2">
+        <div>
+          <label>Document type (EN)</label>
+          <input name="doc_type_en" required value="${d.doc_type_en || ''}">
+        </div>
+        <div>
+          <label>Document type (FA)</label>
+          <input name="doc_type_fa" required value="${d.doc_type_fa || ''}" dir="rtl">
+        </div>
+      </div>
+      <label>Document type (PS)</label>
+      <input name="doc_type_ps" required value="${d.doc_type_ps || ''}" dir="rtl">
+
+      <div class="row-2">
+        <div>
+          <label>Date (Hijri)</label>
+          <input name="date_hijri" required value="${d.date_hijri || ''}">
+        </div>
+        <div>
+          <label>Date (Gregorian)</label>
+          <input name="date_gregorian" required value="${d.date_gregorian || ''}">
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label>Place (EN)</label>
+          <input name="place_en" required value="${d.place_en || ''}">
+        </div>
+        <div>
+          <label>Place (FA)</label>
+          <input name="place_fa" required value="${d.place_fa || ''}" dir="rtl">
+        </div>
+      </div>
+      <label>Place (PS)</label>
+      <input name="place_ps" required value="${d.place_ps || ''}" dir="rtl">
+
+      <div class="row-2">
+        <div>
+          <label>Serial</label>
+          <input name="serial" required value="${d.serial || ''}">
+        </div>
+        <div>
+          <label>Status</label>
+          <select name="status">
+            <option value="valid" ${(d.status || 'valid') === 'valid' ? 'selected' : ''}>valid</option>
+            <option value="revoked" ${d.status === 'revoked' ? 'selected' : ''}>revoked</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit">${isEdit ? 'Save changes' : 'Create'}</button>
+      ${isEdit ? `<button type="button" class="danger" id="btn-revoke">Revoke</button>
+      <button type="button" class="secondary" id="btn-delete">Delete</button>` : ''}
+      <a class="btn secondary" href="/admin/documents">Cancel</a>
+    </form>
+    <p id="form-msg" class="muted" style="margin-top:1rem"></p>
+  </div>
+  <script>
+    const form = document.getElementById('doc-form');
+    const csrf = form.querySelector('[name=_csrf]').value;
+    const isEdit = ${isEdit ? 'true' : 'false'};
+    const docId = ${JSON.stringify(d.id || '')};
+
+    function payload() {
+      const fd = new FormData(form);
+      const data = {};
+      for (const [k, v] of fd.entries()) if (k !== '_csrf') data[k] = v;
+      return data;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = payload();
+      const url = isEdit ? '/admin/api/documents/' + encodeURIComponent(docId) : '/admin/api/documents';
+      const method = isEdit ? 'PUT' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrf },
+        body: JSON.stringify(data),
+      });
+      const json = await res.json().catch(() => ({}));
+      const msg = document.getElementById('form-msg');
+      if (!res.ok) {
+        msg.className = 'error';
+        msg.textContent = json.error || 'Save failed';
+        if (json.details) msg.textContent += ': ' + json.details.join(', ');
+        return;
+      }
+      msg.className = 'ok';
+      msg.textContent = 'Saved.';
+      if (!isEdit && json.document) location.href = '/admin/documents/' + encodeURIComponent(json.document.id) + '/edit';
+    });
+
+    const revokeBtn = document.getElementById('btn-revoke');
+    if (revokeBtn) revokeBtn.addEventListener('click', async () => {
+      if (!confirm('Revoke this document?')) return;
+      const res = await fetch('/admin/api/documents/' + encodeURIComponent(docId) + '/revoke', {
+        method: 'POST',
+        headers: { 'x-csrf-token': csrf },
+      });
+      if (res.ok) location.reload();
+      else alert('Revoke failed');
+    });
+
+    const delBtn = document.getElementById('btn-delete');
+    if (delBtn) delBtn.addEventListener('click', async () => {
+      if (!confirm('Permanently delete this document?')) return;
+      const res = await fetch('/admin/api/documents/' + encodeURIComponent(docId), {
+        method: 'DELETE',
+        headers: { 'x-csrf-token': csrf },
+      });
+      if (res.ok) location.href = '/admin/documents';
+      else alert('Delete failed');
+    });
+  </script>
+`;
+%>
+<%- include('layout', { body, title: isEdit ? 'Edit' : 'New document', user, brandName, brandUnit, csrfToken }) %>

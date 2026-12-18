@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>" dir="<%= lang === 'en' ? 'ltr' : 'rtl' %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title">Document verification</title>
+  <style>
+    :root {
+      --navy: #2d2e80;
+      --navy-deep: #222361;
+      --gold: #f9a01e;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --bg: #f0f2f8;
+      --card: #ffffff;
+      --border: #e8eaf0;
+      --ok: #15803d;
+      --bad: #b91c1c;
+      --warn: #a16207;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+    .portal-header {
+      background: linear-gradient(110deg, var(--navy-deep), var(--navy));
+      border-top: 4px solid var(--gold);
+      color: #fff;
+      width: 100%;
+    }
+    .portal-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding: 24px 2rem;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+    .portal-brand { display: flex; align-items: center; gap: 18px; color: #fff; text-decoration: none; }
+    .portal-logo-wrap {
+      width: 76px; height: 76px; background: #fff; border-radius: 12px;
+      display: grid; place-items: center; padding: 4px; flex-shrink: 0;
+    }
+    .portal-logo-wrap span { font-size: 1.6rem; color: var(--navy); font-weight: 700; }
+    .portal-brand strong { display: block; font-size: 1.5rem; line-height: 1.15; }
+    .portal-brand small { display: block; margin-top: 7px; color: #ffcc80; font-size: 1.1rem; }
+    .portal-header-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+    .portal-kicker { font-size: 0.7rem; letter-spacing: 0.14em; color: rgba(255,255,255,0.55); text-transform: uppercase; }
+    .portal-languages {
+      display: flex; background: rgba(255,255,255,0.12); border-radius: 999px; padding: 3px; gap: 0;
+    }
+    .portal-languages button {
+      border: 0; background: transparent; color: #fff; padding: 0.38rem 0.9rem;
+      border-radius: 999px; cursor: pointer; font: inherit; font-size: 0.9rem;
+    }
+    .portal-languages button[aria-pressed="true"] { background: #fff; color: var(--navy); font-weight: 600; }
+    .portal-navigation {
+      background: #fff; border-bottom: 1px solid var(--border);
+      padding: 0.85rem 2rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;
+    }
+    .portal-navigation a { color: #9aa3b8; text-decoration: none; font-size: 0.95rem; }
+    .portal-navigation a:hover { color: var(--navy); }
+    .portal-ministry-link { margin-inline-start: auto; color: var(--navy) !important; }
+    main { flex: 1; padding: 2.75rem 1.25rem 3.5rem; }
+    .page-center { max-width: 560px; margin: 0 auto; }
+    .portal-eyebrow { color: var(--gold); font-size: 0.95rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+    .portal-eyebrow::before { content: ""; width: 18px; height: 2px; background: var(--gold); }
+    h1 { color: var(--navy); font-size: 2rem; line-height: 1.2; margin-bottom: 1.25rem; }
+    .portal-check-card, .result-card {
+      background: var(--card); border-radius: 16px; padding: 1.75rem;
+      box-shadow: 0 4px 24px rgba(45,46,128,0.06); border: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .portal-check-card::before, .result-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--gold);
+    }
+    .card-lead { color: var(--muted); margin-bottom: 1.25rem; }
+    label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 0.4rem; }
+    .home-input {
+      display: flex; align-items: center; gap: 0.5rem; border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.72rem 1rem; background: #fff; margin-bottom: 0.5rem;
+    }
+    .home-input input {
+      border: 0; outline: 0; width: 100%; font: inherit; background: transparent; direction: ltr; text-align: left;
+    }
+    .home-field-hint { display: block; color: var(--muted); font-size: 0.85rem; margin-bottom: 1rem; }
+    .portal-field-error {
+      background: #fef2f2; color: var(--bad); border: 1px solid #fecaca;
+      padding: 0.55rem 0.8rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem;
+    }
+    .portal-button {
+      display: inline-flex; align-items: center; gap: 0.5rem; background: var(--navy); color: #fff;
+      border: 0; border-radius: 10px; padding: 0.85rem 1.25rem; font: inherit; cursor: pointer; width: 100%;
+      justify-content: center;
+    }
+    .portal-button:hover { background: var(--navy-deep); }
+    .home-check-note {
+      display: flex; gap: 0.6rem; align-items: flex-start; margin-top: 1.2rem;
+      padding-top: 1.2rem; border-top: 1px solid #eef0f5; color: var(--muted); font-size: 0.9rem;
+    }
+    .status-pill {
+      display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px;
+      font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem;
+    }
+    .status-pill.valid { background: #dcfce7; color: var(--ok); }
+    .status-pill.revoked { background: #fee2e2; color: var(--bad); }
+    .status-pill.not_found, .status-pill.invalid_id { background: #fef3c7; color: var(--warn); }
+    .result-grid { display: grid; gap: 0.85rem; }
+    .result-row { display: grid; grid-template-columns: 140px 1fr; gap: 0.5rem; border-bottom: 1px solid #f1f3f7; padding-bottom: 0.65rem; }
+    .result-row .k { color: var(--muted); font-size: 0.85rem; }
+    .result-row .v { font-weight: 600; word-break: break-word; }
+    .result-actions { margin-top: 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .result-actions a {
+      color: var(--navy); text-decoration: none; font-weight: 600; font-size: 0.95rem;
+    }
+    .portal-footer {
+      border-top: 1px solid var(--border); padding: 1.5rem 2rem; color: var(--muted); font-size: 0.9rem;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+    }
+    .portal-footer strong { display: block; color: var(--text); }
+    @media (max-width: 640px) {
+      .portal-header-row, .portal-navigation, .portal-footer { padding-left: 1rem; padding-right: 1rem; }
+      .portal-brand strong { font-size: 1.05rem; }
+      .portal-logo-wrap { width: 56px; height: 56px; }
+      .result-row { grid-template-columns: 1fr; }
+      h1 { font-size: 1.55rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="portal-header">
+    <div class="portal-header-row">
+      <a class="portal-brand" href="/DocumentVerification.aspx">
+        <div class="portal-logo-wrap"><span> cons</span></div>
+        <span>
+          <strong data-i18n="ministry"><%= brandName %></strong>
+          <small data-i18n="directorate"><%= brandUnit %></small>
+        </span>
+      </a>
+      <div class="portal-header-tools">
+        <span class="portal-kicker">E-CONSULATE</span>
+        <nav class="portal-languages" aria-label="Language">
+          <button type="button" data-portal-lang="en" aria-pressed="<%= lang === 'en' ? 'true' : 'false' %>">English</button>
+          <button type="button" data-portal-lang="fa" aria-pressed="<%= lang === 'fa' ? 'true' : 'false' %>">دری</button>
+          <button type="button" data-portal-lang="ps" aria-pressed="<%= lang === 'ps' ? 'true' : 'false' %>">پښتو</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <nav class="portal-navigation">
+    <a href="/DocumentVerification.aspx" data-i18n="nav_verify">Document verification</a>
+    <a href="/admin/login" data-i18n="nav_admin">Admin</a>
+    <a href="<%= baseUrl %>" class="portal-ministry-link" data-i18n="nav_home_link">Portal home</a>
+  </nav>
+
+  <main>
+    <div class="page-center">
+      <section>
+        <div class="portal-eyebrow" data-i18n="eyebrow">Document verification</div>
+        <h1 data-i18n="heading">Check your document</h1>
+      </section>
+
+      <% if (result) { %>
+        <div class="result-card" id="result">
+          <% if (result.status === 'valid' || result.status === 'revoked') { %>
+            <span class="status-pill <%= result.status %>" data-status="<%= result.status %>">
+              <%= result.status === 'valid' ? 'Valid' : 'Revoked' %>
+            </span>
+            <div class="result-grid">
+              <div class="result-row"><div class="k" data-i18n="field_id">Registration</div><div class="v" dir="ltr"><%= result.document.id %></div></div>
+              <div class="result-row"><div class="k" data-i18n="field_name">Full name</div><div class="v"><%= result.document.full_name %></div></div>
+              <div class="result-row"><div class="k" data-i18n="field_type">Document type</div><div class="v"><%= result.document.doc_type %></div></div>
+              <div class="result-row"><div class="k" data-i18n="field_hijri">Date (Hijri)</div><div class="v" dir="ltr"><%= result.document.date_hijri %></div></div>
+              <div class="result-row"><div class="k" data-i18n="field_greg">Date (Gregorian)</div><div class="v" dir="ltr"><%= result.document.date_gregorian %></div></div>
+              <div class="result-row"><div class="k" data-i18n="field_place">Place</div><div class="v"><%= result.document.place %></div></div>
+              <div class="result-row"><div class="k" data-i18n="field_serial">Serial</div><div class="v" dir="ltr"><%= result.document.serial %></div></div>
+            </div>
+            <p class="home-check-note"><span data-i18n="note">Compare the displayed details with the original document.</span></p>
+          <% } else if (result.status === 'not_found') { %>
+            <span class="status-pill not_found" data-i18n="status_not_found">Not found</span>
+            <p class="card-lead" data-i18n="msg_not_found">No document matches this registration number. If this code was issued to you, contact the consular office so staff can register it.</p>
+            <p dir="ltr"><code><%= queryId %></code></p>
+          <% } else { %>
+            <span class="status-pill invalid_id" data-i18n="status_invalid">Invalid number</span>
+            <p class="card-lead" data-i18n="msg_invalid">Use 4 year digits, a slash, and 13 to 15 code digits. Example: 1405/1234567890123</p>
+          <% } %>
+          <div class="result-actions">
+            <a href="/DocumentVerification.aspx" data-i18n="check_another">Check another document</a>
+          </div>
+        </div>
+      <% } else { %>
+        <div class="portal-check-card" id="verification">
+          <p class="card-lead" data-i18n="lead">Scan the QR code on your document, or enter its year and registration number below.</p>
+          <form id="portal-verify-form" method="get" action="/DocumentVerification.aspx" novalidate>
+            <input type="hidden" name="lang" id="lang-field" value="<%= lang %>">
+            <label for="portal-reference" data-i18n="label_ref">Year / registration number</label>
+            <div class="home-input">
+              <input
+                id="portal-reference"
+                name="id"
+                type="text"
+                dir="ltr"
+                placeholder="yyyy/1234567890123"
+                pattern="[0-9]{4}/[0-9]{13,15}"
+                maxlength="20"
+                inputmode="numeric"
+                required
+                autocomplete="off"
+                value="<%= queryId || '' %>"
+              >
+            </div>
+            <small class="home-field-hint" data-i18n="hint">Enter 4 digits for the year, then / and 13 to 15 digits for the code (18–20 characters).</small>
+            <p id="portal-reference-error" class="portal-field-error" role="alert" hidden data-i18n="error">
+              Use only 4 year digits, / and 13 to 15 code digits. Example: 1405/1234567890123
+            </p>
+            <button type="submit" class="portal-button"><span data-i18n="submit">View verification result</span></button>
+          </form>
+          <div class="home-check-note"><span data-i18n="note">Compare the displayed details with the original document.</span></div>
+        </div>
+      <% } %>
+    </div>
+  </main>
+
+  <footer class="portal-footer">
+    <div>
+      <strong data-i18n="footer_unit"><%= brandUnit %></strong>
+      <span data-i18n="footer_ministry"><%= brandName %></span>
+    </div>
+    <span>© 2026</span>
+  </footer>
+
+  <script>
+    (function () {
+      const i18n = {
+        en: {
+          dir: 'ltr', title: 'Document verification',
+          ministry: <%= JSON.stringify(brandName) %>, directorate: <%= JSON.stringify(brandUnit) %>,
+          nav_verify: 'Document verification', nav_admin: 'Admin', nav_home_link: 'Portal home',
+          eyebrow: 'Document verification', heading: 'Check your document',
+          lead: 'Scan the QR code on your document, or enter its year and registration number below.',
+          label_ref: 'Year / registration number',
+          hint: 'Enter 4 digits for the year, then / and 13 to 15 digits for the code (18–20 characters).',
+          error: 'Use only 4 year digits, / and 13 to 15 code digits. Example: 1405/1234567890123',
+          submit: 'View verification result',
+          note: 'Compare the displayed details with the original document.',
+          footer_unit: <%= JSON.stringify(brandUnit) %>, footer_ministry: <%= JSON.stringify(brandName) %>,
+          field_id: 'Registration', field_name: 'Full name', field_type: 'Document type',
+          field_hijri: 'Date (Hijri)', field_greg: 'Date (Gregorian)', field_place: 'Place', field_serial: 'Serial',
+          status_not_found: 'Not found', status_invalid: 'Invalid number',
+          msg_not_found: 'No document matches this registration number. If this code was issued to you, contact the consular office so staff can register it.',
+          msg_invalid: 'Use 4 year digits, a slash, and 13 to 15 code digits. Example: 1405/1234567890123',
+          check_another: 'Check another document',
+          status_valid: 'Valid', status_revoked: 'Revoked'
+        },
+        fa: {
+          dir: 'rtl', title: 'تأیید سند',
+          ministry: <%= JSON.stringify(brandName) %>, directorate: <%= JSON.stringify(brandUnit) %>,
+          nav_verify: 'تأیید سند', nav_admin: 'مدیریت', nav_home_link: 'صفحه اصلی',
+          eyebrow: 'تأیید سند', heading: 'سند خود را بررسی کنید',
+          lead: 'کد QR روی سند را اسکن کنید، یا سال و شماره ثبت را وارد کنید.',
+          label_ref: 'سال / شماره ثبت',
+          hint: '۴ رقم سال، سپس / و ۱۳ تا ۱۵ رقم کد را وارد کنید.',
+          error: 'فقط ۴ رقم سال، / و ۱۳ تا ۱۵ رقم کد. مثال: 1405/1234567890123',
+          submit: 'مشاهده نتیجه تأیید',
+          note: 'جزئیات نمایش‌داده‌شده را با سند اصلی مقایسه کنید.',
+          footer_unit: <%= JSON.stringify(brandUnit) %>, footer_ministry: <%= JSON.stringify(brandName) %>,
+          field_id: 'شماره ثبت', field_name: 'نام کامل', field_type: 'نوع سند',
+          field_hijri: 'تاریخ هجری', field_greg: 'تاریخ میلادی', field_place: 'محل', field_serial: 'سریال',
+          status_not_found: 'یافت نشد', status_invalid: 'شماره نامعتبر',
+          msg_not_found: 'سندی با این شماره ثبت یافت نشد. در صورت صدور برای شما، با دفتر قونسلی تماس بگیرید.',
+          msg_invalid: '۴ رقم سال، / و ۱۳ تا ۱۵ رقم کد. مثال: 1405/1234567890123',
+          check_another: 'بررسی سند دیگر',
+          status_valid: 'معتبر', status_revoked: 'باطل‌شده'
+        },
+        ps: {
+          dir: 'rtl', title: 'د سند تایید',
+          ministry: <%= JSON.stringify(brandName) %>, directorate: <%= JSON.stringify(brandUnit) %>,
+          nav_verify: 'د سند تایید', nav_admin: 'اداره', nav_home_link: 'کور پاڼه',
+          eyebrow: 'د سند تایید', heading: 'خپل سند وګورئ',
+          lead: 'په سند باندې QR سکین کړئ، یا کال او د ثبت شمېره ولیکئ.',
+          label_ref: 'کال / د ثبت شمېره',
+          hint: 'د کال ۴ شمېرې، بیا / او ۱۳ تر ۱۵ شمېرې ولیکئ.',
+          error: 'یوازې ۴ شمېرې، / او ۱۳ تر ۱۵ شمېرې. بېلګه: 1405/1234567890123',
+          submit: 'پایله وګورئ',
+          note: 'ښودل شوې جزئیات د اصلي سند سره پرتله کړئ.',
+          footer_unit: <%= JSON.stringify(brandUnit) %>, footer_ministry: <%= JSON.stringify(brandName) %>,
+          field_id: 'د ثبت شمېره', field_name: 'بشپړ نوم', field_type: 'د سند ډول',
+          field_hijri: 'هجري نېټه', field_greg: 'زيږديز نېټه', field_place: 'ځای', field_serial: 'سریال',
+          status_not_found: 'ونه موندل شو', status_invalid: 'ناسم شمېره',
+          msg_not_found: 'د دې ثبت شمېرې سره سند ونه موندل شو. که تاسو ته صادر شوی، له قونسلۍ سره اړیکه ونیسئ.',
+          msg_invalid: '۴ شمېرې، / او ۱۳ تر ۱۵ شمېرې. بېلګه: 1405/1234567890123',
+          check_another: 'بل سند وګورئ',
+          status_valid: 'معتبر', status_revoked: 'لغوه شوی'
+        }
+      };
+
+      function applyLanguage(lang) {
+        const t = i18n[lang] || i18n.en;
+        document.documentElement.lang = lang;
+        document.documentElement.dir = t.dir;
+        document.title = t.title;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          const key = el.getAttribute('data-i18n');
+          if (t[key] != null) el.textContent = t[key];
+        });
+        const pill = document.querySelector('.status-pill[data-status]');
+        if (pill) {
+          const st = pill.getAttribute('data-status');
+          if (st === 'valid') pill.textContent = t.status_valid;
+          if (st === 'revoked') pill.textContent = t.status_revoked;
+        }
+        document.querySelectorAll('.portal-languages button').forEach(function (b) {
+          b.setAttribute('aria-pressed', b.getAttribute('data-portal-lang') === lang ? 'true' : 'false');
+        });
+        const langField = document.getElementById('lang-field');
+        if (langField) langField.value = lang;
+        try { localStorage.setItem('portal-lang', lang); } catch (e) {}
+      }
+
+      document.querySelectorAll('.portal-languages button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const lang = btn.getAttribute('data-portal-lang') || 'en';
+          applyLanguage(lang);
+          const url = new URL(window.location.href);
+          url.searchParams.set('lang', lang);
+          window.history.replaceState({}, '', url);
+        });
+      });
+
+      const form = document.getElementById('portal-verify-form');
+      const input = document.getElementById('portal-reference');
+      const error = document.getElementById('portal-reference-error');
+      if (form && input) {
+        const pattern = /^[0-9]{4}\/[0-9]{13,15}$/;
+        form.addEventListener('submit', function (e) {
+          if (!pattern.test(input.value.trim())) {
+            e.preventDefault();
+            if (error) { error.hidden = false; input.focus(); }
+          }
+        });
+        input.addEventListener('input', function () {
+          if (error && !error.hidden) error.hidden = true;
+        });
+      }
+
+      let saved = '<%= lang %>';
+      try {
+        const ls = localStorage.getItem('portal-lang');
+        if (ls && i18n[ls] && !new URLSearchParams(location.search).get('lang')) saved = ls;
+      } catch (e) {}
+      applyLanguage(saved);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+<% const body = `<div class="card"><h1>Error</h1><p class="error">${message || 'Something went wrong'}</p><p><a href="/admin">Back to dashboard</a></p></div>`; %>
+<%- include('layout', { body, title: 'Error', user, brandName, brandUnit, csrfToken: typeof csrfToken !== 'undefined' ? csrfToken : '' }) %>

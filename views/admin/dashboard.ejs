@@ -1,0 +1,14 @@
+<% const body = `
+  <h1>Dashboard</h1>
+  <div class="grid-stats">
+    <div class="stat"><div class="muted">Total documents</div><div class="n">${total}</div></div>
+    <div class="stat"><div class="muted">Valid</div><div class="n">${valid}</div></div>
+    <div class="stat"><div class="muted">Revoked</div><div class="n">${revoked}</div></div>
+  </div>
+  <div class="card" style="margin-top:1.25rem">
+    <h2>Quick links</h2>
+    <p><a href="/admin/documents">Browse documents</a> · <a href="/admin/documents/new">Create document</a> · <a href="/admin/import">Import CSV/XLSX</a></p>
+    <p class="muted">Public verification endpoint: <code>GET /api/verify?id=yyyy/…&amp;lang=en|fa|ps</code></p>
+  </div>
+`; %>
+<%- include('layout', { body, title: 'Dashboard', user, brandName, brandUnit, csrfToken }) %>

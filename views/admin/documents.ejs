@@ -1,0 +1,45 @@
+<%
+  const rows = documents.map(d => `
+    <tr>
+      <td><code>${d.id}</code></td>
+      <td>${d.full_name_en}<br><span class="muted">${d.doc_type_en}</span></td>
+      <td><span class="badge ${d.status}">${d.status}</span></td>
+      <td class="actions">
+        <a href="/admin/documents/${encodeURIComponent(d.id)}/edit">Edit</a>
+        <a href="/admin/api/documents/${encodeURIComponent(d.id)}/qr.png" target="_blank">QR</a>
+      </td>
+    </tr>
+  `).join('');
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const body = `
+  <h1>Documents</h1>
+  <form class="toolbar card" method="get" action="/admin/documents">
+    <div>
+      <label for="q">Search</label>
+      <input id="q" name="q" value="${q || ''}" placeholder="id, name, serial">
+    </div>
+    <div>
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="" ${!status ? 'selected' : ''}>All</option>
+        <option value="valid" ${status === 'valid' ? 'selected' : ''}>Valid</option>
+        <option value="revoked" ${status === 'revoked' ? 'selected' : ''}>Revoked</option>
+      </select>
+    </div>
+    <button type="submit">Filter</button>
+    <a class="btn secondary" href="/admin/documents/new">New document</a>
+  </form>
+  <div class="card">
+    <table>
+      <thead><tr><th>ID</th><th>Name / Type</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="4" class="muted">No documents found</td></tr>'}</tbody>
+    </table>
+    <p class="muted" style="margin-top:1rem">Page ${page} of ${totalPages} · ${total} total</p>
+    <p>
+      ${page > 1 ? `<a href="?q=${encodeURIComponent(q||'')}&status=${encodeURIComponent(status||'')}&page=${page-1}">Previous</a>` : ''}
+      ${page < totalPages ? `<a href="?q=${encodeURIComponent(q||'')}&status=${encodeURIComponent(status||'')}&page=${page+1}">Next</a>` : ''}
+    </p>
+  </div>
+`;
+%>
+<%- include('layout', { body, title: 'Documents', user, brandName, brandUnit, csrfToken }) %>

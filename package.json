@@ -1,28 +1,27 @@
 {
-  "name": "consular-verify-server",
+  "name": "document-verification",
   "version": "1.0.0",
-  "description": "Document verification system for a consular office (public verify + admin)",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
-    "test": "node --test test/app.test.js test/ratelimit.test.js test/import.test.js",
-    "set-admin-password": "node scripts/set-admin-password.js"
-  },
-  "type": "commonjs",
-  "dependencies": {
-    "csv-parse": "^7.0.3",
-    "dotenv": "^18.0.10",
-    "ejs": "^7.0.2",
-    "express": "^5.3.0",
-    "express-rate-limit": "^8.7.6",
-    "express-session": "^1.19.0",
-    "jszip": "^3.10.2",
-    "multer": "^2.5.0",
-    "qrcode": "^1.5.4"
-  },
-  "private": true,
+  "description": "Document verification service for consular offices",
+  "type": "module",
   "engines": {
-    "node": ">=22.13"
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node src/demo-server.js",
+    "demo": "node src/demo-server.js",
+    "start:full": "node src/server.js",
+    "seed": "node src/seed.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "qrcode": "^1.5.4"
   }
 }

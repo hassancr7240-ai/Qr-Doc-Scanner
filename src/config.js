@@ -1,48 +1,33 @@
-'use strict';
-// Loads settings from .env (if present) and environment variables.
-require('dotenv').config({ quiet: true });
-const path = require('path');
+import dotenv from 'dotenv';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-function bool(v, fallback) {
-  if (v === undefined || v === '') return fallback;
-  return /^(1|true|yes|on)$/i.test(String(v).trim());
-}
-function int(v, fallback) {
-  const n = parseInt(v, 10);
-  return Number.isFinite(n) ? n : fallback;
-}
+dotenv.config();
 
-// TRUST_PROXY: number of proxy hops in front of the app (0 = none). Use 1 behind one
-// load balancer or reverse proxy. "true" is read as 1, not "trust everything", so a
-// client cannot fake its address with X-Forwarded-For.
-function parseTrustProxy(v) {
-  if (v === undefined || v === '' || /^(0|false|no|off)$/i.test(String(v).trim())) return 0;
-  if (/^(true|yes|on)$/i.test(String(v).trim())) return 1;
-  const n = parseInt(v, 10);
-  return Number.isFinite(n) && n >= 0 ? n : 0;
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(__dirname, '..');
+
+function required(name, fallback) {
+  const value = process.env[name] ?? fallback;
+  if (value === undefined || value === '') {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  return value;
 }
 
-const verifyPath = (process.env.VERIFY_PATH || '/DocumentVerification.aspx').trim();
-
-const config = {
-  port: int(process.env.PORT, 3000),
-  baseUrl: (process.env.BASE_URL || 'http://localhost:3000').replace(/\/+$/, ''),
-  verifyPath: verifyPath.startsWith('/') ? verifyPath : '/' + verifyPath,
-  dbFile: path.resolve(process.env.DB_FILE || './data/verify.db'),
+export const config = {
+  brandName: process.env.BRAND_NAME || 'Consular Affairs Portal',
+  brandUnit: process.env.BRAND_UNIT || 'Document Verification Unit',
+  baseUrl: (process.env.BASE_URL || 'http://localhost:3000').replace(/\/$/, ''),
+  dbFile: path.isAbsolute(process.env.DB_FILE || '')
+    ? process.env.DB_FILE
+    : path.resolve(root, process.env.DB_FILE || './data/verification.db'),
+  sessionSecret: required('SESSION_SECRET', 'dev-only-change-me-in-production'),
   adminUsername: process.env.ADMIN_USERNAME || 'admin',
-  adminPassword: process.env.ADMIN_PASSWORD || '',
-  sessionSecret: process.env.SESSION_SECRET || '',
-  cookieSecure: bool(process.env.COOKIE_SECURE, false),
-  trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
-  verifyRatePerMin: int(process.env.VERIFY_RATE_LIMIT_PER_MIN, 30),
-  adminPrefix: '/admin',
-  // Office name and sub-title shown in the public header. Set these to the office's own text.
-  brandName: (process.env.BRAND_NAME || 'Consular Verify').trim(),
-  brandUnit: (process.env.BRAND_UNIT || 'Document Verification').trim(),
+  adminPassword: process.env.ADMIN_PASSWORD || 'ChangeMe123!',
+  verifyRateLimitPerMin: Number(process.env.VERIFY_RATE_LIMIT_PER_MIN || 30),
+  port: Number(process.env.PORT || 3000),
+  nodeEnv: process.env.NODE_ENV || 'development',
+  isProd: process.env.NODE_ENV === 'production',
+  root,
 };
-
-/** Full URL that a QR code should encode for a document id. */
-config.verifyUrlFor = (id) =>
-  config.baseUrl + config.verifyPath + '?id=' + encodeURIComponent(id);
-
-module.exports = config;
